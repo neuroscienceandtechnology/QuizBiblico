@@ -11,8 +11,7 @@ struct ContentView: View {
                 .tabItem { Label("Quiz", systemImage: "questionmark.circle.fill") }
             BibleView()
                 .tabItem { Label("Bíblia", systemImage: "book.fill") }
-            AudioBibleView()
-                .tabItem { Label("Áudio", systemImage: "headphones") }
+            // Bíblia em áudio fica escondida na 1.0: exige chave da FCBH (volta numa atualização).
             DailyChallengeView()
                 .tabItem { Label("Desafio", systemImage: "star.fill") }
             StatsView()

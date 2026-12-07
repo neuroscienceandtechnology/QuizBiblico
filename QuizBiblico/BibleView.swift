@@ -47,6 +47,14 @@ struct BibleView: View {
                 .searchable(text: $searchText, prompt: "Buscar livro")
                 .listStyle(.plain)
 
+                Link(destination: URL(string: "https://creativecommons.org/licenses/by/3.0/br/")!) {
+                    Text("Texto: Bíblia Livre (Almeida 1819 atualizada) © Diego Santos, Mario Sérgio e Marco Teles — licença CC BY 3.0 BR")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal)
+                }
+                .padding(.bottom, 8)
             }
             .navigationTitle("Bíblia Sagrada")
         }
