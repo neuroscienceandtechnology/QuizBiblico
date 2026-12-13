@@ -1,0 +1,47 @@
+name: Capturas da App Store
+
+on:
+  push:
+    branches:
+      - capturas-loja
+  workflow_dispatch:
+
+jobs:
+  shots:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Xcode mais novo
+        run: |
+          NEWEST=$(ls /Applications/ | grep -E "^Xcode_[0-9]" | sort -t_ -k2 -V | tail -1)
+          [ -n "$NEWEST" ] && sudo xcode-select -s "/Applications/${NEWEST}/Contents/Developer"
+          xcodebuild -version
+
+      - name: Compilar para o simulador
+        run: |
+          xcodebuild -project QuizBiblico.xcodeproj -target QuizBiblico -configuration Debug \
+            -sdk iphonesimulator -arch arm64 CODE_SIGNING_ALLOWED=NO SYMROOT=$PWD/build build | tail -5
+
+      - name: Tirar capturas
+        run: |
+          APP=$(ls -d build/Debug-iphonesimulator/*.app | head -1)
+          DEV=$(xcrun simctl list devices available | grep -E "iPhone 1[5-9] Pro Max|iPhone 1[5-9] Plus" | head -1 | sed -E 's/^ *([^(]+) \(([A-F0-9-]+)\).*/\2/')
+          echo "Device: $DEV"; xcrun simctl list devices available | grep "$DEV"
+          xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b
+          xcrun simctl status_bar "$DEV" override --time "9:41" --dataNetwork wifi --wifiBars 3 --cellularBars 4 --batteryState charged --batteryLevel 100 || true
+          xcrun simctl install "$DEV" "$APP"
+          BID=$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" "$APP/Info.plist")
+          mkdir -p shots
+          for t in 0 1 2 3 4 5; do
+            xcrun simctl terminate "$DEV" "$BID" || true
+            xcrun simctl launch "$DEV" "$BID" -startTab $t -AppleLanguages "(pt-BR)" -AppleLocale pt_BR
+            sleep 8
+            xcrun simctl io "$DEV" screenshot "shots/tab-$t.png"
+          done
+          sips -g pixelWidth -g pixelHeight shots/tab-0.png
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: capturas
+          path: shots/
