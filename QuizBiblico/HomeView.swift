@@ -11,7 +11,7 @@ struct HomeView: View {
                         Image(systemName: "book.closed.fill")
                             .font(.system(size: 60))
                             .foregroundStyle(.indigo)
-                        Text("Quiz Bíblico")
+                        Text("Bíblia e Ensino")
                             .font(.largeTitle.bold())
                         Text("Aprenda a Palavra de Deus\nde forma divertida")
                             .font(.subheadline)
