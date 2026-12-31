@@ -1,31 +1,31 @@
 import SwiftUI
 
+enum AppTab: Int {
+    case inicio, biblia, devocionais, trilha, quiz
+}
+
 struct ContentView: View {
-    @State private var tab = UserDefaults.standard.integer(forKey: "startTab")
+    @State private var tab: AppTab = AppTab(rawValue: UserDefaults.standard.integer(forKey: "startTab")) ?? .inicio
+
     var body: some View {
         TabView(selection: $tab) {
-            HomeView()
+            HomeView(tab: $tab)
                 .tabItem { Label("Início", systemImage: "house.fill") }
-                .tag(0)
-            DevotionalsView()
-                .tabItem { Label("Devocionais", systemImage: "book.closed.fill") }
-                .tag(1)
-            TrailSelectionView()
-                .tabItem { Label("Trilha", systemImage: "map.fill") }
-                .tag(2)
-            QuizMenuView()
-                .tabItem { Label("Quiz", systemImage: "questionmark.circle.fill") }
-                .tag(3)
+                .tag(AppTab.inicio)
             BibleView()
                 .tabItem { Label("Bíblia", systemImage: "book.fill") }
-                .tag(4)
-            // Bíblia em áudio fica escondida na 1.0: exige chave da FCBH (volta numa atualização).
-            DailyChallengeView()
-                .tabItem { Label("Desafio", systemImage: "star.fill") }
-                .tag(5)
-            StatsView()
-                .tabItem { Label("Progresso", systemImage: "chart.bar.fill") }
-                .tag(6)
+                .tag(AppTab.biblia)
+            DevotionalsView()
+                .tabItem { Label("Devocional", systemImage: "book.closed.fill") }
+                .tag(AppTab.devocionais)
+            TrailSelectionView()
+                .tabItem { Label("Trilha", systemImage: "map.fill") }
+                .tag(AppTab.trilha)
+            QuizMenuView()
+                .tabItem { Label("Quiz", systemImage: "questionmark.circle.fill") }
+                .tag(AppTab.quiz)
+            // Bíblia em áudio fica escondida: exige chave da FCBH (volta numa atualização).
+            // Desafio de hoje e Progresso abrem pela tela de Início.
         }
         .tint(.indigo)
     }

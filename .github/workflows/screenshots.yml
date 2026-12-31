@@ -30,17 +30,16 @@ jobs:
           BID=$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" "$APP/Info.plist")
           mkdir -p shots
           shot() { name=$1; shift; xcrun simctl terminate "$DEV" "$BID" || true
-            xcrun simctl launch "$DEV" "$BID" -AppleLanguages "(pt-BR)" -AppleLocale pt_BR -startTab 1 "$@"; sleep 16
+            xcrun simctl launch "$DEV" "$BID" -AppleLanguages "(pt-BR)" -AppleLocale pt_BR "$@"; sleep 16
             xcrun simctl io "$DEV" screenshot "shots/$name.png"; }
-          shot 1-lista
-          shot 2-dia-festa -devoOpen YES -devoDay 2027-01-09
-          shot 3-dia-fim -devoOpen YES -devoDay 2027-01-09 -devoBottom YES -devoRead YES
-          shot 4-dia-alm -devoOpen YES -devoDay 2027-01-30
-          shot 5-escolher-dia -devoOpen YES -devoDay 2027-03-15 -devoPicker YES
-          shot 6-capitulo -devoOpen YES -devoDay 2027-01-09 -devoChapter "Isaías 6"
-          shot 7-lista-progresso
+          shot 0-inicio -startTab 0
+          shot 1-lista -startTab 2
+          shot 2-dia -startTab 2 -devoOpen YES -devoDay 2027-01-01
+          shot 3-capitulo -startTab 2 -devoOpen YES -devoDay 2027-01-01 -devoChapter "Mateus 1"
+          shot 4-dia-depois -startTab 2 -devoOpen YES -devoDay 2027-01-01
+          shot 5-alm -startTab 2 -devoOpen YES -devoDay 2027-01-30
           xcrun simctl ui "$DEV" appearance dark
-          shot 8-escuro -devoOpen YES -devoDay 2027-04-24
+          shot 6-inicio-escuro -startTab 0
       - uses: actions/upload-artifact@v4
         with:
           name: capturas
