@@ -59,7 +59,7 @@ struct HomeView: View {
     private var planSubtitle: String {
         let store = DevotionalReadStore.shared
         let done = store.count(bibleYearPlan.id)
-        if done == 0 { return "Bíblia em 1 ano, Devocional hebraico e Novo Testamento" }
+        if done == 0 { return "Bíblia em 1 ano, Ciclo da Torá e Novo Testamento" }
         let total = ReadingPlanStore.shared.days(bibleYearPlan).count
         return "Bíblia em 1 ano: dia \(planCurrentIndex(bibleYearPlan, store: store) + 1) de \(total)"
     }
