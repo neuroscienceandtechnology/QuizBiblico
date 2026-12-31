@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import UIKit
 
 // MARK: - Catálogo de devocionais
 // Para incluir outro devocional: adicionar o JSON (mesmo formato) ao app e uma entrada aqui.
@@ -25,7 +26,12 @@ let allDevotionals: [DevotionalInfo] = [
 ]
 
 enum DevotionalTheme {
-    static let navy = Color(red: 0x1b / 255, green: 0x2d / 255, blue: 0x73 / 255)
+    /// Azul do devocional; no modo escuro vira um azul claro legível.
+    static let navy = Color(UIColor { trait in
+        trait.userInterfaceStyle == .dark
+            ? UIColor(red: 0xb9 / 255, green: 0xc5 / 255, blue: 0xe2 / 255, alpha: 1)
+            : UIColor(red: 0x1b / 255, green: 0x2d / 255, blue: 0x73 / 255, alpha: 1)
+    })
     static let gold = Color(red: 0xe0 / 255, green: 0xb6 / 255, blue: 0x4f / 255)
 }
 
