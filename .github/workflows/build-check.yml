@@ -1,0 +1,25 @@
+name: Build check (simulador)
+
+on:
+  push:
+    branches-ignore:
+      - main
+      - certs-storage
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select newest Xcode
+        run: |
+          NEWEST=$(ls /Applications/ | grep -E "^Xcode_[0-9]" | sort -t_ -k2 -V | tail -1)
+          [ -n "$NEWEST" ] && sudo xcode-select -s "/Applications/${NEWEST}/Contents/Developer"
+          xcodebuild -version
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild -project QuizBiblico.xcodeproj -scheme QuizBiblico \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build | tail -60
