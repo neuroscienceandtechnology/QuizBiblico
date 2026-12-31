@@ -30,7 +30,7 @@ jobs:
           BID=$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" "$APP/Info.plist")
           mkdir -p shots
           shot() { name=$1; shift; xcrun simctl terminate "$DEV" "$BID" || true
-            xcrun simctl launch "$DEV" "$BID" -AppleLanguages "(pt-BR)" -AppleLocale pt_BR -startTab 1 "$@"; sleep 9
+            xcrun simctl launch "$DEV" "$BID" -AppleLanguages "(pt-BR)" -AppleLocale pt_BR -startTab 1 "$@"; sleep 16
             xcrun simctl io "$DEV" screenshot "shots/$name.png"; }
           shot 1-lista
           shot 2-dia-festa -devoOpen YES -devoDay 2027-01-09
