@@ -63,6 +63,12 @@ enum DevotionalRoute: Hashable {
 struct DevotionalCover: View {
     let info: DevotionalInfo
 
+    /// "Ciclo da Torá 2027/2028" → "Ciclo da Torá" / "2027/2028"
+    private var coverTitle: String {
+        guard let r = info.title.range(of: " ", options: .backwards) else { return info.title }
+        return info.title.replacingCharacters(in: r, with: "\n")
+    }
+
     var body: some View {
         HStack(spacing: 18) {
             Image(info.coverAsset)
@@ -74,7 +80,7 @@ struct DevotionalCover: View {
                     .font(.system(size: 20, weight: .semibold, design: .serif))
                     .foregroundStyle(DevotionalTheme.goldLight)
                     .accessibilityLabel("Torá")
-                Text(info.title.replacingOccurrences(of: " ", with: "\n"))
+                Text(coverTitle)
                     .font(.system(size: 26, weight: .semibold, design: .serif))
                     .foregroundStyle(.white)
                     .lineLimit(2)
