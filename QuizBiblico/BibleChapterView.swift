@@ -10,6 +10,7 @@ struct BibleChapterView: View {
     @StateObject private var vm = BibleReaderViewModel()
     @State private var fontSize: CGFloat = 17
     @AppStorage("bibleFontSize") private var savedFontSize: Double = 17
+    @State private var showingAudio = false
 
     var body: some View {
         Group {
@@ -91,7 +92,34 @@ struct BibleChapterView: View {
         }
         .navigationTitle("\(book.name) \(chapter)")
         .navigationBarTitleDisplayMode(.inline)
+        .safeAreaInset(edge: .bottom) {
+            if showingAudio {
+                BibleAudioBar(book: book, chapter: chapter) {
+                    withAnimation { showingAudio = false }
+                }
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .onAppear {
+            if BibleAudioPlayer.shared.isCurrent(book.id, chapter) { showingAudio = true }
+        }
+        .onDisappear {
+            if BibleAudioPlayer.shared.isCurrent(book.id, chapter) { BibleAudioPlayer.shared.stop() }
+        }
         .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button {
+                    if showingAudio {
+                        BibleAudioPlayer.shared.toggle()
+                    } else {
+                        withAnimation { showingAudio = true }
+                        BibleAudioPlayer.shared.play(book: book, chapter: chapter)
+                    }
+                } label: {
+                    Image(systemName: "headphones")
+                }
+                .accessibilityLabel("Ouvir este capítulo")
+            }
             ToolbarItem(placement: .navigationBarTrailing) {
                 Menu {
                     Button { savedFontSize = max(13, savedFontSize - 2); fontSize = savedFontSize } label: {
