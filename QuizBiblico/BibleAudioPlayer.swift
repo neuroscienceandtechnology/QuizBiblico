@@ -71,13 +71,16 @@ final class BibleAudioPlayer: ObservableObject {
         time = 0
         duration = 0
 
-        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
-        try? AVAudioSession.sharedInstance().setActive(true)
         setupRemoteCommands()
 
         let requested = (book.id, chapter)
         Task { @MainActor in
             do {
+                // Ativar a sessão de áudio pode demorar: fora da thread principal, para não travar a tela.
+                await Task.detached(priority: .userInitiated) {
+                    try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
+                    try? AVAudioSession.sharedInstance().setActive(true)
+                }.value
                 let file = try await BibleAudio.localFile(book: book.id, chapter: chapter)
                 guard self.bookID == requested.0, self.chapter == requested.1 else { return }
                 self.start(file)
