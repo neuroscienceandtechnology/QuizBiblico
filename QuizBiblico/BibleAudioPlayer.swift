@@ -13,6 +13,21 @@ enum BibleAudio {
     }
 
     static let credit = "Voz gerada por IA · Texto: Bíblia Livre"
+
+    /// O servidor entrega o MP3 sem tipo de áudio, e o AVPlayer não toca direto do link.
+    /// Por isso o capítulo é baixado (≈1 MB) e tocado do aparelho; fica guardado para a próxima vez.
+    static func localFile(book: Int, chapter: Int) async throws -> URL {
+        let dir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("BibliaAudio", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let dest = dir.appendingPathComponent(String(format: "%02d-%03d.mp3", book, chapter))
+        if let size = try? dest.resourceValues(forKeys: [.fileSizeKey]).fileSize, size > 10_000 { return dest }
+        let (tmp, response) = try await URLSession.shared.download(from: url(book: book, chapter: chapter))
+        guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
+        try? FileManager.default.removeItem(at: dest)
+        try FileManager.default.moveItem(at: tmp, to: dest)
+        return dest
+    }
 }
 
 @MainActor
@@ -60,7 +75,23 @@ final class BibleAudioPlayer: ObservableObject {
         try? AVAudioSession.sharedInstance().setActive(true)
         setupRemoteCommands()
 
-        let item = AVPlayerItem(url: BibleAudio.url(book: book.id, chapter: chapter))
+        let requested = (book.id, chapter)
+        Task { @MainActor in
+            do {
+                let file = try await BibleAudio.localFile(book: book.id, chapter: chapter)
+                guard self.bookID == requested.0, self.chapter == requested.1 else { return }
+                self.start(file)
+            } catch {
+                guard self.bookID == requested.0, self.chapter == requested.1 else { return }
+                self.isLoading = false
+                self.isPlaying = false
+                self.failed = true
+            }
+        }
+    }
+
+    private func start(_ file: URL) {
+        let item = AVPlayerItem(url: file)
         let p = AVPlayer(playerItem: item)
         p.automaticallyWaitsToMinimizeStalling = true
         player = p
