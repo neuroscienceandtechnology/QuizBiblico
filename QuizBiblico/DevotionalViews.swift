@@ -199,7 +199,7 @@ struct DevotionalReaderView: View {
             if let h = day.h { referenceRow("Haftará", numbered: h) }
             ForEach((day.ho ?? []).indices, id: \.self) { i in
                 let rito = day.ho![i]
-                if rito.count >= 2 { referenceRow("Haftará · \(rito[0])", rito[1]) }
+                if rito.count >= 2 { referenceRow(rito[0].localizedCaseInsensitiveContains("Haftará") ? rito[0] : "Haftará · \(rito[0])", rito[1]) }
             }
             ForEach((day.m ?? []).indices, id: \.self) { i in
                 referenceRow("Maftir", day.m![i])
@@ -244,6 +244,7 @@ struct DevotionalReaderView: View {
         }
         .buttonStyle(.borderedProminent)
         .tint(done ? .green : DevotionalTheme.navy)
+        .foregroundStyle(done ? Color.white : Color(.systemBackground))
     }
 
     // MARK: Referências
