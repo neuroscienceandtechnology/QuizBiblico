@@ -102,6 +102,10 @@ struct BibleChapterView: View {
         }
         .onAppear {
             if BibleAudioPlayer.shared.isCurrent(book.id, chapter) { showingAudio = true }
+            if UserDefaults.standard.bool(forKey: "audioAuto"), !showingAudio {
+                showingAudio = true
+                BibleAudioPlayer.shared.play(book: book, chapter: chapter)
+            }
         }
         .onDisappear {
             if BibleAudioPlayer.shared.isCurrent(book.id, chapter) { BibleAudioPlayer.shared.stop() }

@@ -34,18 +34,13 @@ jobs:
             xcrun simctl launch "$DEV" "$BID" -AppleLanguages "(pt-BR)" -AppleLocale pt_BR "$@"; sleep 16
             xcrun simctl io "$DEV" screenshot "shots/$name.png"; }
           xcrun simctl install "$DEV" "$APP"
-          shot 01-inicio -startTab 0
-          shot 02-planos -startTab 2
-          shot 03-ano-dia1 -startTab 2 -devoPlan ano
-          shot 04-ano-dia100 -startTab 2 -devoPlan ano -planDay 100
-          shot 05-ano-dia365 -startTab 2 -devoPlan ano -planDay 365
-          shot 06-ano-escolher -startTab 2 -devoPlan ano -planDay 100 -planPicker YES
-          shot 07-capitulo -startTab 2 -devoPlan ano -planDay 1 -devoChapter "Gênesis 1"
-          shot 08-nt-dia1 -startTab 2 -devoPlan nt
-          shot 09-devocional -startTab 2 -devoOpen YES -devoDay 2027-01-02
+          shot 01-capitulo-sem-audio -startTab 2 -devoPlan nt -planDay 1 -devoChapter "Mateus 1"
+          shot 02-audio-tocando -startTab 2 -devoPlan nt -planDay 1 -devoChapter "Mateus 1" -audioAuto YES
+          sleep 20
+          xcrun simctl io "$DEV" screenshot shots/03-audio-20s-depois.png
+          shot 04-audio-joao3 -startTab 2 -devoPlan nt -planDay 1 -devoChapter "João 3" -audioAuto YES
           xcrun simctl ui "$DEV" appearance dark
-          shot 10-planos-escuro -startTab 2
-          shot 11-ano-escuro -startTab 2 -devoPlan ano -planDay 100
+          shot 05-audio-escuro -startTab 2 -devoPlan nt -planDay 1 -devoChapter "Mateus 1" -audioAuto YES
       - uses: actions/upload-artifact@v4
         with:
           name: capturas
