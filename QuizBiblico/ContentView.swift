@@ -1,23 +1,31 @@
 import SwiftUI
 
+enum AppTab: Int {
+    case inicio, biblia, devocionais, trilha, quiz
+}
+
 struct ContentView: View {
+    @State private var tab: AppTab = .inicio
+
     var body: some View {
-        TabView {
-            HomeView()
+        TabView(selection: $tab) {
+            HomeView(tab: $tab)
                 .tabItem { Label("Início", systemImage: "house.fill") }
-            DevotionalsView()
-                .tabItem { Label("Devocionais", systemImage: "book.closed.fill") }
-            TrailSelectionView()
-                .tabItem { Label("Trilha", systemImage: "map.fill") }
-            QuizMenuView()
-                .tabItem { Label("Quiz", systemImage: "questionmark.circle.fill") }
+                .tag(AppTab.inicio)
             BibleView()
                 .tabItem { Label("Bíblia", systemImage: "book.fill") }
-            // Bíblia em áudio fica escondida na 1.0: exige chave da FCBH (volta numa atualização).
-            DailyChallengeView()
-                .tabItem { Label("Desafio", systemImage: "star.fill") }
-            StatsView()
-                .tabItem { Label("Progresso", systemImage: "chart.bar.fill") }
+                .tag(AppTab.biblia)
+            DevotionalsView()
+                .tabItem { Label("Devocional", systemImage: "book.closed.fill") }
+                .tag(AppTab.devocionais)
+            TrailSelectionView()
+                .tabItem { Label("Trilha", systemImage: "map.fill") }
+                .tag(AppTab.trilha)
+            QuizMenuView()
+                .tabItem { Label("Quiz", systemImage: "questionmark.circle.fill") }
+                .tag(AppTab.quiz)
+            // Bíblia em áudio fica escondida: exige chave da FCBH (volta numa atualização).
+            // Desafio de hoje e Progresso abrem pela tela de Início.
         }
         .tint(.indigo)
     }

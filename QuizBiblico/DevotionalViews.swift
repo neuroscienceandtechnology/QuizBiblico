@@ -25,9 +25,14 @@ struct DevotionalsView: View {
                 switch route {
                 case .devotional(let info):
                     DevotionalReaderView(info: info, path: $path)
-                case .chapter(let target):
+                case .chapter(let target, let context):
                     if let book = target.book {
-                        BibleChapterView(book: book, chapter: target.chapter)
+                        BibleChapterView(book: book, chapter: target.chapter,
+                                         onReachEnd: context.map { c in
+                                             { bookID, chapter in
+                                                 DevotionalReadStore.shared.chapterFinished(c, bookID: bookID, chapter: chapter)
+                                             }
+                                         })
                     }
                 }
             }
@@ -37,7 +42,7 @@ struct DevotionalsView: View {
 
 enum DevotionalRoute: Hashable {
     case devotional(DevotionalInfo)
-    case chapter(ChapterTarget)
+    case chapter(ChapterTarget, ReadingContext?)
 }
 
 struct DevotionalCard: View {
@@ -181,19 +186,33 @@ struct DevotionalReaderView: View {
     }
 
     private func readingsCard(day: DevotionalDay, week: DevotionalWeek?) -> some View {
-        card(title: "Leituras do dia") {
-            referenceRow("Parashá", numbered: day.t, subtitle: week?.n)
-            if let k = day.k { referenceRow("Profetas e Escritos", k) }
-            if let p = day.p { referenceRow("Salmos e Provérbios", p) }
-            if let b = day.b { referenceRow("Brit Chadashá", b) }
-            if let h = day.h { referenceRow("Haftará", numbered: h) }
-            ForEach((day.ho ?? []).indices, id: \.self) { i in
-                let rito = day.ho![i]
-                if rito.count >= 2 { referenceRow(rito[0].localizedCaseInsensitiveContains("Haftará") ? rito[0] : "Haftará · \(rito[0])", rito[1]) }
+        let slots = daySlots(day: day, week: week)
+        // Haftará de outros ritos é alternativa: não conta para completar o dia
+        let required = slots.filter { !$0.id.hasPrefix("ho") }.map(\.id)
+        return card(title: "Leituras do dia") {
+            ForEach(slots) { slot in
+                let targets = BibleReferenceParser.chapters(in: slot.openWith)
+                let context = ReadingContext(devotional: info.id, day: day.d, slot: slot.id,
+                                             targets: targets, allSlots: required)
+                HStack(alignment: .center, spacing: 12) {
+                    let done = readStore.isReadingDone(context)
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.15)) { readStore.toggleReading(context) }
+                    } label: {
+                        Image(systemName: done ? "checkmark.circle.fill" : "circle")
+                            .font(.title2)
+                            .foregroundStyle(done ? Color.green : Color.secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(done ? "Lido: \(slot.reference)" : "Marcar \(slot.reference) como lido")
+                    referenceRow(slot.label, slot.reference, openWith: slot.openWith, note: slot.note, context: context)
+                }
             }
-            ForEach((day.m ?? []).indices, id: \.self) { i in
-                referenceRow("Maftir", day.m![i])
-            }
+            let done = readStore.doneCount(info.id, day.d, slots: required)
+            Text(done == required.count ? "Todas as leituras de hoje feitas!" :
+                    "\(done) de \(required.count) leituras · toque na bolinha ou leia o capítulo até o fim")
+                .font(.caption)
+                .foregroundStyle(done == required.count ? Color.green : Color.secondary)
         }
     }
 
@@ -248,7 +267,8 @@ struct DevotionalReaderView: View {
     }
 
     @ViewBuilder
-    private func referenceRow(_ label: String, _ reference: String, openWith: String? = nil, note: String? = nil) -> some View {
+    private func referenceRow(_ label: String, _ reference: String, openWith: String? = nil, note: String? = nil,
+                              context: ReadingContext? = nil) -> some View {
         let targets = BibleReferenceParser.chapters(in: openWith ?? reference)
         let content = HStack(alignment: .center) {
             VStack(alignment: .leading, spacing: 2) {
@@ -266,12 +286,12 @@ struct DevotionalReaderView: View {
         .contentShape(Rectangle())
 
         if targets.count == 1 {
-            Button { path.append(.chapter(targets[0])) } label: { content }
+            Button { path.append(.chapter(targets[0], context)) } label: { content }
                 .buttonStyle(.plain)
         } else if targets.count > 1 {
             Menu {
                 ForEach(targets, id: \.self) { t in
-                    Button(t.label) { path.append(.chapter(t)) }
+                    Button(t.label) { path.append(.chapter(t, context)) }
                 }
             } label: { content }
             .buttonStyle(.plain)

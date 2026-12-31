@@ -3,6 +3,9 @@ import SwiftUI
 struct BibleChapterView: View {
     let book: BibleBook
     let chapter: Int
+    /// Chamado quando a pessoa rola até o fim do capítulo (usado pelo devocional).
+    var onReachEnd: ((Int, Int) -> Void)? = nil
+    @State private var reachedEnd = false
 
     @StateObject private var vm = BibleReaderViewModel()
     @State private var fontSize: CGFloat = 17
@@ -47,18 +50,36 @@ struct BibleChapterView: View {
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                         }
+                        // Último item do LazyVStack: só aparece quando a pessoa rola até o fim.
+                        if onReachEnd != nil {
+                            Group {
+                                if reachedEnd {
+                                    Label("Leitura marcada no devocional", systemImage: "checkmark.circle.fill")
+                                        .font(.subheadline.bold())
+                                        .foregroundStyle(.green)
+                                } else {
+                                    Color.clear.frame(height: 1)
+                                }
+                            }
+                            .padding(.top, 8)
+                            .onAppear {
+                                guard !vm.verses.isEmpty, !reachedEnd else { return }
+                                reachedEnd = true
+                                onReachEnd?(book.id, chapter)
+                            }
+                        }
                     }
                     .padding()
 
                     HStack(spacing: 24) {
                         if chapter > 1 {
-                            NavigationLink(destination: BibleChapterView(book: book, chapter: chapter - 1)) {
+                            NavigationLink(destination: BibleChapterView(book: book, chapter: chapter - 1, onReachEnd: onReachEnd)) {
                                 Label("Anterior", systemImage: "chevron.left")
                             }
                         }
                         Spacer()
                         if chapter < book.chapters {
-                            NavigationLink(destination: BibleChapterView(book: book, chapter: chapter + 1)) {
+                            NavigationLink(destination: BibleChapterView(book: book, chapter: chapter + 1, onReachEnd: onReachEnd)) {
                                 Label("Próximo", systemImage: "chevron.right")
                                     .labelStyle(.titleAndIcon)
                             }
