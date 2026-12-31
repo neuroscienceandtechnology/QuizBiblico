@@ -27,8 +27,8 @@ struct HomeView: View {
                         areaCard(icon: "book.fill", title: "Leia a Bíblia",
                                  subtitle: "Bíblia completa, sem precisar de internet",
                                  colors: [Color(hex: 0x3F3CBB), Color(hex: 0x6366F1)]) { tab = .biblia }
-                        areaCard(icon: "book.closed.fill", title: "Acompanhe seu devocional",
-                                 subtitle: devotionalSubtitle,
+                        areaCard(icon: "calendar", title: "Siga um plano de leitura",
+                                 subtitle: planSubtitle,
                                  colors: [DevotionalTheme.navyFixed, Color(hex: 0x2E4AA8)]) { tab = .devocionais }
                         areaCard(icon: "map.fill", title: "Faça sua trilha do conhecimento",
                                  subtitle: "De Gênesis a Josué e os Evangelhos, etapa por etapa",
@@ -56,17 +56,12 @@ struct HomeView: View {
         .sheet(isPresented: $showingStats) { StatsView().presentationDragIndicator(.visible) }
     }
 
-    private var devotionalSubtitle: String {
-        guard let info = allDevotionals.first,
-              let data = DevotionalStore.shared.data(for: info),
-              let first = data.D.first, let last = data.D.last else { return "Leitura diária com reflexão" }
-        let today = DevotionalDates.iso(Date())
-        if today < first.d { return "\(info.title) começa em 1º de janeiro" }
-        if today > last.d { return info.title }
-        guard let day = data.D.first(where: { $0.d == today }) else { return info.title }
-        let required = daySlots(day: day, week: data.W[day.w]).filter { !$0.id.hasPrefix("ho") }.map(\.id)
-        let done = readStore.doneCount(info.id, today, slots: required)
-        return done == required.count ? "Leituras de hoje feitas!" : "Hoje: \(done) de \(required.count) leituras"
+    private var planSubtitle: String {
+        let store = DevotionalReadStore.shared
+        let done = store.count(bibleYearPlan.id)
+        if done == 0 { return "Bíblia em 1 ano, Devocional hebraico e Novo Testamento" }
+        let total = ReadingPlanStore.shared.days(bibleYearPlan).count
+        return "Bíblia em 1 ano: dia \(planCurrentIndex(bibleYearPlan, store: store) + 1) de \(total)"
     }
 
     private func areaCard(icon: String, title: String, subtitle: String, colors: [Color],
