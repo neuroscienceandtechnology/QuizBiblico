@@ -35,14 +35,11 @@ jobs:
             xcrun simctl io "$DEV" screenshot "shots/$name.png"; }
           xcrun simctl install "$DEV" "$APP"
           shot 01-audio-tocando -startTab 2 -devoPlan nt -planDay 1 -devoChapter "Mateus 1" -audioAuto YES
-          sleep 5
-          xcrun simctl io "$DEV" screenshot shots/02-depois.png
-          echo "--- processos ---"; xcrun simctl spawn "$DEV" launchctl list | grep -i quiz || true
-          echo "--- relatórios de falha ---"
-          ls -la ~/Library/Logs/DiagnosticReports/ | tail -5 || true
-          for f in $(ls -t ~/Library/Logs/DiagnosticReports/*.ips 2>/dev/null | head -2); do echo "== $f"; head -c 9000 "$f"; echo; done
-          echo "--- log do app ---"
-          xcrun simctl spawn "$DEV" log show --last 3m --style compact --predicate 'process CONTAINS "Quiz" OR process CONTAINS "Biblia"' | grep -iE "fault|error|crash|fatal|terminat|precondition" | tail -40 || true
+          sleep 15
+          xcrun simctl io "$DEV" screenshot shots/02-15s-depois.png
+          shot 03-salmo23 -startTab 2 -devoPlan ano -planDay 1 -devoChapter "Salmos 23" -audioAuto YES
+          xcrun simctl ui "$DEV" appearance dark
+          shot 04-escuro -startTab 2 -devoPlan nt -planDay 1 -devoChapter "João 3" -audioAuto YES
       - uses: actions/upload-artifact@v4
         with:
           name: capturas
