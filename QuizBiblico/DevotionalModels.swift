@@ -8,6 +8,7 @@ import UIKit
 struct DevotionalInfo: Identifiable, Hashable {
     let id: String
     let title: String
+    let period: String
     let tagline: String
     let author: String
     let coverAsset: String
@@ -18,7 +19,8 @@ struct DevotionalInfo: Identifiable, Hashable {
 let allDevotionals: [DevotionalInfo] = [
     DevotionalInfo(
         id: "devocional2027",          // não mudar: os dias marcados ficam guardados com este id + data
-        title: "Devocional 2027/2028",
+        title: "Conhecendo a Torá",
+        period: "2027/2028",
         tagline: "Leia a Bíblia inteira enquanto lê a Torah",
         author: "Fellowship · Jesus in us",
         coverAsset: "FellowshipLogoBranco",

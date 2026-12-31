@@ -10,6 +10,7 @@ struct DevotionalsView: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(spacing: 16) {
+                    planLink(bibleYearPlan)
                     ForEach(allDevotionals) { info in
                         NavigationLink(value: DevotionalRoute.devotional(info)) {
                             DevotionalCard(info: info, readCount: readStore.count(info.id),
@@ -17,14 +18,18 @@ struct DevotionalsView: View {
                         }
                         .buttonStyle(.plain)
                     }
+                    planLink(newTestamentPlan)
                 }
                 .padding()
             }
-            .navigationTitle("Devocionais")
+            .background(Color(.systemGroupedBackground))
+            .navigationTitle("Planos")
             .navigationDestination(for: DevotionalRoute.self) { route in
                 switch route {
                 case .devotional(let info):
                     DevotionalReaderView(info: info, path: $path)
+                case .plan(let plan):
+                    ReadingPlanView(plan: plan, path: $path)
                 case .chapter(let target, let context):
                     if let book = target.book {
                         BibleChapterView(book: book, chapter: target.chapter,
@@ -38,10 +43,19 @@ struct DevotionalsView: View {
             }
         }
     }
+
+    private func planLink(_ plan: ReadingPlan) -> some View {
+        NavigationLink(value: DevotionalRoute.plan(plan)) {
+            ReadingPlanCard(plan: plan, readCount: readStore.count(plan.id),
+                            total: ReadingPlanStore.shared.days(plan).count)
+        }
+        .buttonStyle(.plain)
+    }
 }
 
 enum DevotionalRoute: Hashable {
     case devotional(DevotionalInfo)
+    case plan(ReadingPlan)
     case chapter(ChapterTarget, ReadingContext?)
 }
 
@@ -56,11 +70,18 @@ struct DevotionalCover: View {
                 .scaledToFit()
                 .frame(width: 104, height: 104)
             VStack(alignment: .leading, spacing: 8) {
-                Text(info.title.replacingOccurrences(of: " ", with: "\n"))
+                Text("תּוֹרָה")
+                    .font(.system(size: 20, weight: .semibold, design: .serif))
+                    .foregroundStyle(DevotionalTheme.goldLight)
+                    .accessibilityLabel("Torá")
+                Text(info.title)
                     .font(.system(size: 26, weight: .semibold, design: .serif))
                     .foregroundStyle(.white)
                     .lineLimit(2)
                     .minimumScaleFactor(0.7)
+                Text(info.period)
+                    .font(.system(size: 17, weight: .medium, design: .serif))
+                    .foregroundStyle(.white.opacity(0.85))
                 Rectangle().fill(DevotionalTheme.gold).frame(width: 60, height: 2)
                 Text(info.tagline)
                     .font(.footnote)
@@ -84,7 +105,10 @@ struct DevotionalCard: View {
         VStack(alignment: .leading, spacing: 0) {
             DevotionalCover(info: info)
             VStack(alignment: .leading, spacing: 4) {
-                Text(info.title).font(.title3.bold())
+                Label("Devocional hebraico", systemImage: "flame.fill")
+                    .font(.caption.bold())
+                    .foregroundStyle(DevotionalTheme.gold)
+                Text("\(info.title) · \(info.period)").font(.title3.bold())
                 Text(info.tagline).font(.subheadline)
                 Text("Por \(info.author)").font(.subheadline).foregroundStyle(.secondary)
                 if total > 0 {
