@@ -21,6 +21,11 @@ struct DevotionalsView: View {
                 .padding()
             }
             .navigationTitle("Devocionais")
+            .onAppear {
+                if UserDefaults.standard.bool(forKey: "devoOpen"), path.isEmpty {
+                    path = [.devotional(allDevotionals[0])]
+                }
+            }
             .navigationDestination(for: DevotionalRoute.self) { route in
                 switch route {
                 case .devotional(let info):
@@ -143,6 +148,7 @@ struct DevotionalReaderView: View {
                     .padding()
                 }
                 .background(Color(.systemGroupedBackground))
+                .scrollPositionCompat(UserDefaults.standard.bool(forKey: "devoBottom"))
             } else {
                 Text("Não foi possível abrir o devocional.")
                     .foregroundStyle(.secondary)
@@ -396,12 +402,20 @@ struct DevotionalReaderView: View {
     private func setInitialDay() {
         guard !didSetInitial, let data, !data.D.isEmpty else { return }
         didSetInitial = true
-        if let i = todayIndex(data) {
+        if let d = UserDefaults.standard.string(forKey: "devoDay"), let i = data.D.firstIndex(where: { $0.d == d }) {
+            index = i
+        } else if let i = todayIndex(data) {
             index = i
         } else if DevotionalDates.iso(Date()) > data.D.last!.d {
             index = data.D.count - 1
         } else {
             index = 0   // antes do início: abre no primeiro dia
         }
+    }
+}
+
+extension View {
+    @ViewBuilder func scrollPositionCompat(_ bottom: Bool) -> some View {
+        if #available(iOS 17.0, *), bottom { self.defaultScrollAnchor(.bottom) } else { self }
     }
 }

@@ -5,7 +5,7 @@ enum AppTab: Int {
 }
 
 struct ContentView: View {
-    @State private var tab: AppTab = .inicio
+    @State private var tab: AppTab = AppTab(rawValue: UserDefaults.standard.integer(forKey: "startTab")) ?? .inicio
 
     var body: some View {
         TabView(selection: $tab) {
