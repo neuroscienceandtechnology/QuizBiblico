@@ -10,6 +10,7 @@ struct DevotionalsView: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(spacing: 16) {
+                    planLink(bibleYearPlan)
                     ForEach(allDevotionals) { info in
                         NavigationLink(value: DevotionalRoute.devotional(info)) {
                             DevotionalCard(info: info, readCount: readStore.count(info.id),
@@ -17,12 +18,23 @@ struct DevotionalsView: View {
                         }
                         .buttonStyle(.plain)
                     }
+                    planLink(newTestamentPlan)
                 }
                 .padding()
             }
-            .navigationTitle("Devocionais")
+            .background(Color(.systemGroupedBackground))
+            .navigationTitle("Planos")
             .onAppear {
-                if UserDefaults.standard.bool(forKey: "devoOpen"), path.isEmpty {
+                guard path.isEmpty else { return }
+                let ud = UserDefaults.standard
+                if let p = ud.string(forKey: "devoPlan") {
+                    let plan = p == "nt" ? newTestamentPlan : bibleYearPlan
+                    path = [.plan(plan)]
+                    if let ref = ud.string(forKey: "devoChapter"), let t = BibleReferenceParser.chapters(in: ref).first {
+                        let day = planDayKey(ud.integer(forKey: "planDay") - 1)
+                        path.append(.chapter(t, ReadingContext(devotional: plan.id, day: day, slot: "\(t.bookID)-\(t.chapter)", targets: [t], allSlots: ["\(t.bookID)-\(t.chapter)"])))
+                    }
+                } else if ud.bool(forKey: "devoOpen") {
                     path = [.devotional(allDevotionals[0])]
                 }
             }
@@ -30,6 +42,8 @@ struct DevotionalsView: View {
                 switch route {
                 case .devotional(let info):
                     DevotionalReaderView(info: info, path: $path)
+                case .plan(let plan):
+                    ReadingPlanView(plan: plan, path: $path)
                 case .chapter(let target, let context):
                     if let book = target.book {
                         BibleChapterView(book: book, chapter: target.chapter,
@@ -43,10 +57,19 @@ struct DevotionalsView: View {
             }
         }
     }
+
+    private func planLink(_ plan: ReadingPlan) -> some View {
+        NavigationLink(value: DevotionalRoute.plan(plan)) {
+            ReadingPlanCard(plan: plan, readCount: readStore.count(plan.id),
+                            total: ReadingPlanStore.shared.days(plan).count)
+        }
+        .buttonStyle(.plain)
+    }
 }
 
 enum DevotionalRoute: Hashable {
     case devotional(DevotionalInfo)
+    case plan(ReadingPlan)
     case chapter(ChapterTarget, ReadingContext?)
 }
 
@@ -61,6 +84,10 @@ struct DevotionalCover: View {
                 .scaledToFit()
                 .frame(width: 104, height: 104)
             VStack(alignment: .leading, spacing: 8) {
+                Text("תּוֹרָה")
+                    .font(.system(size: 20, weight: .semibold, design: .serif))
+                    .foregroundStyle(DevotionalTheme.goldLight)
+                    .accessibilityLabel("Torá")
                 Text(info.title.replacingOccurrences(of: " ", with: "\n"))
                     .font(.system(size: 26, weight: .semibold, design: .serif))
                     .foregroundStyle(.white)
@@ -89,6 +116,9 @@ struct DevotionalCard: View {
         VStack(alignment: .leading, spacing: 0) {
             DevotionalCover(info: info)
             VStack(alignment: .leading, spacing: 4) {
+                Label("Devocional hebraico", systemImage: "flame.fill")
+                    .font(.caption.bold())
+                    .foregroundStyle(DevotionalTheme.gold)
                 Text(info.title).font(.title3.bold())
                 Text(info.tagline).font(.subheadline)
                 Text("Por \(info.author)").font(.subheadline).foregroundStyle(.secondary)
@@ -246,7 +276,7 @@ struct DevotionalReaderView: View {
             }
             let done = readStore.doneCount(info.id, day.d, slots: required)
             Text(done == required.count ? "Todas as leituras de hoje feitas!" :
-                    "\(done) de \(required.count) leituras · toque na bolinha ou leia o capítulo até o fim")
+                    "\(done) de \(required.count) \(required.count == 1 ? "leitura" : "leituras") · toque na bolinha ou leia o capítulo até o fim")
                 .font(.caption)
                 .foregroundStyle(done == required.count ? Color.green : Color.secondary)
         }

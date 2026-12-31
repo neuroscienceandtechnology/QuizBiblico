@@ -16,7 +16,7 @@ struct ContentView: View {
                 .tabItem { Label("Bíblia", systemImage: "book.fill") }
                 .tag(AppTab.biblia)
             DevotionalsView()
-                .tabItem { Label("Devocional", systemImage: "book.closed.fill") }
+                .tabItem { Label("Planos", systemImage: "calendar") }
                 .tag(AppTab.devocionais)
             TrailSelectionView()
                 .tabItem { Label("Trilha", systemImage: "map.fill") }

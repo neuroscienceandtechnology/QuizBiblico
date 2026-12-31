@@ -17,12 +17,6 @@ jobs:
         run: |
           NEWEST=$(ls /Applications/ | grep -E "^Xcode_[0-9]" | sort -t_ -k2 -V | tail -1)
           [ -n "$NEWEST" ] && sudo xcode-select -s "/Applications/${NEWEST}/Contents/Developer"
-      - name: Compilar versão anterior (TestFlight 1.1 + ganchos de captura)
-        run: |
-          set -o pipefail
-          git worktree add ../antiga origin/capturas-devocionais
-          cd ../antiga && xcodebuild -project QuizBiblico.xcodeproj -target QuizBiblico -configuration Debug \
-            -sdk iphonesimulator -arch x86_64 CODE_SIGNING_ALLOWED=NO SYMROOT=$PWD/build build | tail -3
       - name: Compilar versão nova
         run: |
           set -o pipefail
@@ -30,7 +24,6 @@ jobs:
             -sdk iphonesimulator -arch x86_64 CODE_SIGNING_ALLOWED=NO SYMROOT=$PWD/build build | tail -3
       - name: Capturas
         run: |
-          OLD=$(ls -d ../antiga/build/Debug-iphonesimulator/*.app | head -1)
           APP=$(ls -d build/Debug-iphonesimulator/*.app | head -1)
           DEV=$(xcrun simctl list devices available | grep -E "iPhone 1[5-9] Pro( |$)|iPhone 1[5-9] \(" | head -1 | sed -E 's/^ *([^(]+) \(([A-F0-9-]+)\).*/\2/')
           xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b
@@ -40,32 +33,19 @@ jobs:
           shot() { name=$1; shift; xcrun simctl terminate "$DEV" "$BID" || true
             xcrun simctl launch "$DEV" "$BID" -AppleLanguages "(pt-BR)" -AppleLocale pt_BR "$@"; sleep 16
             xcrun simctl io "$DEV" screenshot "shots/$name.png"; }
-          # 1) versão anterior: marca 01/01 e 06/01 como lidos
-          xcrun simctl install "$DEV" "$OLD"
-          shot 00-antiga-0101 -startTab 2 -devoOpen YES -devoDay 2027-01-01 -devoRead YES
-          shot 01-antiga-0601 -startTab 2 -devoOpen YES -devoDay 2027-01-06 -devoRead YES
-          shot 02-antiga-lista -startTab 2
-          echo "--- dados salvos pela versão anterior ---"
-          xcrun simctl spawn "$DEV" defaults read "$BID" devocionaisLidos || true
-          # 2) instala a nova por cima, sem apagar
           xcrun simctl install "$DEV" "$APP"
-          echo "--- dados depois de atualizar ---"
-          xcrun simctl spawn "$DEV" defaults read "$BID" devocionaisLidos || true
-          shot 03-nova-lista -startTab 2
-          shot 04-inicio -startTab 0
-          shot 05-0101 -startTab 2 -devoOpen YES -devoDay 2027-01-01
-          shot 06-0101-semana -startTab 2 -devoOpen YES -devoDay 2027-01-01 -devoBottom YES
-          shot 07-0201-shabat -startTab 2 -devoOpen YES -devoDay 2027-01-02
-          shot 08-0601 -startTab 2 -devoOpen YES -devoDay 2027-01-06
-          shot 09-2009 -startTab 2 -devoOpen YES -devoDay 2027-09-20
-          shot 10-3112 -startTab 2 -devoOpen YES -devoDay 2027-12-31
-          shot 11-010128 -startTab 2 -devoOpen YES -devoDay 2028-01-01
-          shot 12-010128-semana -startTab 2 -devoOpen YES -devoDay 2028-01-01 -devoBottom YES
-          shot 13-200128 -startTab 2 -devoOpen YES -devoDay 2028-01-20
-          shot 14-200128-semana -startTab 2 -devoOpen YES -devoDay 2028-01-20 -devoBottom YES
+          shot 01-inicio -startTab 0
+          shot 02-planos -startTab 2
+          shot 03-ano-dia1 -startTab 2 -devoPlan ano
+          shot 04-ano-dia100 -startTab 2 -devoPlan ano -planDay 100
+          shot 05-ano-dia365 -startTab 2 -devoPlan ano -planDay 365
+          shot 06-ano-escolher -startTab 2 -devoPlan ano -planDay 100 -planPicker YES
+          shot 07-capitulo -startTab 2 -devoPlan ano -planDay 1 -devoChapter "Gênesis 1"
+          shot 08-nt-dia1 -startTab 2 -devoPlan nt
+          shot 09-devocional -startTab 2 -devoOpen YES -devoDay 2027-01-02
           xcrun simctl ui "$DEV" appearance dark
-          shot 15-lista-escuro -startTab 2
-          shot 16-0201-escuro -startTab 2 -devoOpen YES -devoDay 2027-01-02
+          shot 10-planos-escuro -startTab 2
+          shot 11-ano-escuro -startTab 2 -devoPlan ano -planDay 100
       - uses: actions/upload-artifact@v4
         with:
           name: capturas
