@@ -8,7 +8,7 @@ on:
 
 jobs:
   shots:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - name: Xcode mais novo
@@ -19,7 +19,7 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild -project QuizBiblico.xcodeproj -target QuizBiblico -configuration Debug \
-            -sdk iphonesimulator -arch arm64 CODE_SIGNING_ALLOWED=NO SYMROOT=$PWD/build build | tail -5
+            -sdk iphonesimulator -arch x86_64 CODE_SIGNING_ALLOWED=NO SYMROOT=$PWD/build build | tail -5
       - name: Capturas
         run: |
           APP=$(ls -d build/Debug-iphonesimulator/*.app | head -1)
