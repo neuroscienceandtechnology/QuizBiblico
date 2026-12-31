@@ -26,6 +26,7 @@ let allDevotionals: [DevotionalInfo] = [
 ]
 
 enum DevotionalTheme {
+    static let navyFixed = Color(red: 0x1b / 255, green: 0x2d / 255, blue: 0x73 / 255)
     /// Azul do devocional; no modo escuro vira um azul claro legível.
     static let navy = Color(UIColor { trait in
         trait.userInterfaceStyle == .dark
@@ -82,28 +83,123 @@ final class DevotionalStore {
     }
 }
 
-// MARK: - Dias lidos (salvos só no aparelho)
+// MARK: - Dias e leituras lidos (salvos só no aparelho)
 
 final class DevotionalReadStore: ObservableObject {
     static let shared = DevotionalReadStore()
-    private let key = "devocionaisLidos"
+    private let daysKey = "devocionaisLidos"
+    private let readingsKey = "devocionaisLeituras"
+    private let chaptersKey = "devocionaisCapitulos"
     @Published private(set) var read: Set<String>
+    @Published private(set) var readings: Set<String>
+    private var chapters: Set<String>
 
     private init() {
-        read = Set(UserDefaults.standard.stringArray(forKey: key) ?? [])
+        let ud = UserDefaults.standard
+        read = Set(ud.stringArray(forKey: daysKey) ?? [])
+        readings = Set(ud.stringArray(forKey: readingsKey) ?? [])
+        chapters = Set(ud.stringArray(forKey: chaptersKey) ?? [])
+    }
+
+    private func save() {
+        let ud = UserDefaults.standard
+        ud.set(Array(read), forKey: daysKey)
+        ud.set(Array(readings), forKey: readingsKey)
+        ud.set(Array(chapters), forKey: chaptersKey)
     }
 
     private func id(_ devotional: String, _ day: String) -> String { "\(devotional)|\(day)" }
 
+    // Dia
     func isRead(_ devotional: String, _ day: String) -> Bool { read.contains(id(devotional, day)) }
 
     func toggle(_ devotional: String, _ day: String) {
         let k = id(devotional, day)
         if read.contains(k) { read.remove(k) } else { read.insert(k) }
-        UserDefaults.standard.set(Array(read), forKey: key)
+        save()
     }
 
     func count(_ devotional: String) -> Int { read.filter { $0.hasPrefix(devotional + "|") }.count }
+
+    // Leitura do dia (Parashá, Profetas, Salmos...)
+    func isReadingDone(_ c: ReadingContext) -> Bool { readings.contains(id(c.devotional, c.day) + "|" + c.slot) }
+
+    func toggleReading(_ c: ReadingContext) {
+        let k = id(c.devotional, c.day) + "|" + c.slot
+        if readings.contains(k) {
+            readings.remove(k)
+            chapters = chapters.filter { !$0.hasPrefix(k + "|") }
+        } else {
+            readings.insert(k)
+        }
+        markDayIfComplete(c)
+        save()
+    }
+
+    /// Capítulo lido até o fim. Quando todos os capítulos da leitura foram lidos, a leitura é marcada.
+    func chapterFinished(_ c: ReadingContext, bookID: Int, chapter: Int) {
+        let k = id(c.devotional, c.day) + "|" + c.slot
+        guard c.targets.contains(ChapterTarget(bookID: bookID, chapter: chapter)) else { return }
+        chapters.insert(k + "|\(bookID)-\(chapter)")
+        if !readings.contains(k),
+           c.targets.allSatisfy({ chapters.contains(k + "|\($0.bookID)-\($0.chapter)") }) {
+            readings.insert(k)
+            markDayIfComplete(c)
+        }
+        save()
+    }
+
+    func doneCount(_ devotional: String, _ day: String, slots: [String]) -> Int {
+        slots.filter { readings.contains(id(devotional, day) + "|" + $0) }.count
+    }
+
+    private func markDayIfComplete(_ c: ReadingContext) {
+        let base = id(c.devotional, c.day)
+        if !c.allSlots.isEmpty, c.allSlots.allSatisfy({ readings.contains(base + "|" + $0) }) {
+            read.insert(base)
+        }
+    }
+}
+
+/// Qual leitura do dia o capítulo aberto pertence (para marcar sozinho ao chegar no fim).
+struct ReadingContext: Hashable {
+    let devotional: String
+    let day: String
+    let slot: String
+    let targets: [ChapterTarget]
+    let allSlots: [String]
+}
+
+/// Uma leitura do dia, com a bolinha para marcar.
+struct DaySlot: Identifiable {
+    let id: String
+    let label: String
+    let reference: String
+    let openWith: String
+    let note: String?
+}
+
+func daySlots(day: DevotionalDay, week: DevotionalWeek?) -> [DaySlot] {
+    var out: [DaySlot] = []
+    func numbered(_ id: String, _ label: String, _ refs: [String]) {
+        guard let first = refs.first else { return }
+        out.append(DaySlot(id: id, label: label, reference: first,
+                           openWith: refs.count > 1 ? refs[1] : first,
+                           note: refs.count > 1 ? "Alm. \(refs[1])" : nil))
+    }
+    numbered("t", week.map { "Parashá · \($0.n)" } ?? "Parashá", day.t)
+    if let k = day.k { out.append(DaySlot(id: "k", label: "Profetas e Escritos", reference: k, openWith: k, note: nil)) }
+    if let p = day.p { out.append(DaySlot(id: "p", label: "Salmos e Provérbios", reference: p, openWith: p, note: nil)) }
+    if let b = day.b { out.append(DaySlot(id: "b", label: "Brit Chadashá", reference: b, openWith: b, note: nil)) }
+    if let h = day.h { numbered("h", "Haftará", h) }
+    for (i, rito) in (day.ho ?? []).enumerated() where rito.count >= 2 {
+        let label = rito[0].localizedCaseInsensitiveContains("Haftará") ? rito[0] : "Haftará · \(rito[0])"
+        out.append(DaySlot(id: "ho\(i)", label: label, reference: rito[1], openWith: rito[1], note: nil))
+    }
+    for (i, m) in (day.m ?? []).enumerated() {
+        out.append(DaySlot(id: "m\(i)", label: "Maftir", reference: m, openWith: m, note: nil))
+    }
+    return out
 }
 
 // MARK: - Referências bíblicas → capítulos do app
