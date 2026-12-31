@@ -240,7 +240,7 @@ struct DevotionalReaderView: View {
             }
             let done = readStore.doneCount(info.id, day.d, slots: required)
             Text(done == required.count ? "Todas as leituras de hoje feitas!" :
-                    "\(done) de \(required.count) leituras · toque na bolinha ou leia o capítulo até o fim")
+                    "\(done) de \(required.count) \(required.count == 1 ? "leitura" : "leituras") · toque na bolinha ou leia o capítulo até o fim")
                 .font(.caption)
                 .foregroundStyle(done == required.count ? Color.green : Color.secondary)
         }
