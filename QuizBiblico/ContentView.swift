@@ -5,6 +5,8 @@ struct ContentView: View {
         TabView {
             HomeView()
                 .tabItem { Label("Início", systemImage: "house.fill") }
+            DevotionalsView()
+                .tabItem { Label("Devocionais", systemImage: "book.closed.fill") }
             TrailSelectionView()
                 .tabItem { Label("Trilha", systemImage: "map.fill") }
             QuizMenuView()

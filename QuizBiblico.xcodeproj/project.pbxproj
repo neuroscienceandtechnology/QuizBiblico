@@ -54,6 +54,9 @@
 		3A2100012FEF3000001907B5 /* AudioBibleService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A2100002FEF3000001907B5 /* AudioBibleService.swift */; };
 		3A2200012FEF3000001907B5 /* AudioBibleViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A2200002FEF3000001907B5 /* AudioBibleViewModel.swift */; };
 		3A2300012FEF3000001907B5 /* AudioBibleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A2300002FEF3000001907B5 /* AudioBibleView.swift */; };
+		D00100012FEF2E2F001907B5 /* DevotionalModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = D00000012FEF2E2F001907B5 /* DevotionalModels.swift */; };
+		D00100022FEF2E2F001907B5 /* DevotionalViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D00000022FEF2E2F001907B5 /* DevotionalViews.swift */; };
+		D00100032FEF2E2F001907B5 /* devocional2027.json in Resources */ = {isa = PBXBuildFile; fileRef = D00000032FEF2E2F001907B5 /* devocional2027.json */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -124,6 +127,9 @@
 		3A2100002FEF3000001907B5 /* AudioBibleService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioBibleService.swift; sourceTree = "<group>"; };
 		3A2200002FEF3000001907B5 /* AudioBibleViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioBibleViewModel.swift; sourceTree = "<group>"; };
 		3A2300002FEF3000001907B5 /* AudioBibleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioBibleView.swift; sourceTree = "<group>"; };
+		D00000012FEF2E2F001907B5 /* DevotionalModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DevotionalModels.swift; sourceTree = "<group>"; };
+		D00000022FEF2E2F001907B5 /* DevotionalViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DevotionalViews.swift; sourceTree = "<group>"; };
+		D00000032FEF2E2F001907B5 /* devocional2027.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = devocional2027.json; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -182,6 +188,9 @@
 				2F9E4D262FEF2E2F001907B5 /* DailyChallenges.swift */,
 				2F9E4D282FEF2E2F001907B5 /* QuizViewModel.swift */,
 				2F9E4D2A2FEF2E2F001907B5 /* HomeView.swift */,
+				D00000032FEF2E2F001907B5 /* devocional2027.json */,
+				D00000022FEF2E2F001907B5 /* DevotionalViews.swift */,
+				D00000012FEF2E2F001907B5 /* DevotionalModels.swift */,
 				2F9E4D2C2FEF2E2F001907B5 /* QuizMenuView.swift */,
 				2F9E4D2E2FEF2E2F001907B5 /* QuizSessionView.swift */,
 				2F9E4D302FEF2E2F001907B5 /* DailyChallengeView.swift */,
@@ -355,6 +364,7 @@
 				2F9E4CFC2FEF2E2E001907B5 /* Preview Assets.xcassets in Resources */,
 				2F9E4CF92FEF2E2E001907B5 /* Assets.xcassets in Resources */,
 				C00100002FEF2E2F001907B5 /* bible_pt.json in Resources */,
+				D00100032FEF2E2F001907B5 /* devocional2027.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -387,6 +397,8 @@
 				2F9E4D272FEF2E2F001907B5 /* DailyChallenges.swift in Sources */,
 				2F9E4D292FEF2E2F001907B5 /* QuizViewModel.swift in Sources */,
 				2F9E4D2B2FEF2E2F001907B5 /* HomeView.swift in Sources */,
+				D00100022FEF2E2F001907B5 /* DevotionalViews.swift in Sources */,
+				D00100012FEF2E2F001907B5 /* DevotionalModels.swift in Sources */,
 				2F9E4D2D2FEF2E2F001907B5 /* QuizMenuView.swift in Sources */,
 				2F9E4D2F2FEF2E2F001907B5 /* QuizSessionView.swift in Sources */,
 				2F9E4D312FEF2E2F001907B5 /* DailyChallengeView.swift in Sources */,
@@ -591,7 +603,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.matheusresende.quizbiblico;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -621,7 +633,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.matheusresende.quizbiblico;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -640,7 +652,7 @@
 				DEVELOPMENT_TEAM = 2JFJYD6Z9L;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.1;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.matheusresende.quizbiblicotests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
@@ -660,7 +672,7 @@
 				DEVELOPMENT_TEAM = 2JFJYD6Z9L;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.1;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.matheusresende.quizbiblicotests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
@@ -678,7 +690,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 2JFJYD6Z9L;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.matheusresende.quizbiblicotests.ui;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
@@ -696,7 +708,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 2JFJYD6Z9L;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.matheusresende.quizbiblicotests.ui;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
