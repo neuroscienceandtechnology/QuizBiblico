@@ -63,12 +63,6 @@ enum DevotionalRoute: Hashable {
 struct DevotionalCover: View {
     let info: DevotionalInfo
 
-    /// "Ciclo da Torá 2027/2028" → "Ciclo da Torá" / "2027/2028"
-    private var coverTitle: String {
-        guard let r = info.title.range(of: " ", options: .backwards) else { return info.title }
-        return info.title.replacingCharacters(in: r, with: "\n")
-    }
-
     var body: some View {
         HStack(spacing: 18) {
             Image(info.coverAsset)
@@ -80,11 +74,14 @@ struct DevotionalCover: View {
                     .font(.system(size: 20, weight: .semibold, design: .serif))
                     .foregroundStyle(DevotionalTheme.goldLight)
                     .accessibilityLabel("Torá")
-                Text(coverTitle)
+                Text(info.title)
                     .font(.system(size: 26, weight: .semibold, design: .serif))
                     .foregroundStyle(.white)
                     .lineLimit(2)
                     .minimumScaleFactor(0.7)
+                Text(info.period)
+                    .font(.system(size: 17, weight: .medium, design: .serif))
+                    .foregroundStyle(.white.opacity(0.85))
                 Rectangle().fill(DevotionalTheme.gold).frame(width: 60, height: 2)
                 Text(info.tagline)
                     .font(.footnote)
@@ -111,7 +108,7 @@ struct DevotionalCard: View {
                 Label("Devocional hebraico", systemImage: "flame.fill")
                     .font(.caption.bold())
                     .foregroundStyle(DevotionalTheme.gold)
-                Text(info.title).font(.title3.bold())
+                Text("\(info.title) · \(info.period)").font(.title3.bold())
                 Text(info.tagline).font(.subheadline)
                 Text("Por \(info.author)").font(.subheadline).foregroundStyle(.secondary)
                 if total > 0 {
