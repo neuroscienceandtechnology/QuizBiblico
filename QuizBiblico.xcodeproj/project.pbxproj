@@ -59,6 +59,7 @@
 		D00100032FEF2E2F001907B5 /* devocional2027.json in Resources */ = {isa = PBXBuildFile; fileRef = D00000032FEF2E2F001907B5 /* devocional2027.json */; };
 		D00100042FEF2E2F001907B5 /* PlansViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D00000042FEF2E2F001907B5 /* PlansViews.swift */; };
 		D00100052FEF2E2F001907B5 /* planos.json in Resources */ = {isa = PBXBuildFile; fileRef = D00000052FEF2E2F001907B5 /* planos.json */; };
+		D00100062FEF2E2F001907B5 /* BibleAudioPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D00000062FEF2E2F001907B5 /* BibleAudioPlayer.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -134,6 +135,8 @@
 		D00000032FEF2E2F001907B5 /* devocional2027.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = devocional2027.json; sourceTree = "<group>"; };
 		D00000042FEF2E2F001907B5 /* PlansViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlansViews.swift; sourceTree = "<group>"; };
 		D00000052FEF2E2F001907B5 /* planos.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = planos.json; sourceTree = "<group>"; };
+		D00000062FEF2E2F001907B5 /* BibleAudioPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BibleAudioPlayer.swift; sourceTree = "<group>"; };
+		D00000072FEF2E2F001907B5 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -196,6 +199,8 @@
 				D00000022FEF2E2F001907B5 /* DevotionalViews.swift */,
 				D00000042FEF2E2F001907B5 /* PlansViews.swift */,
 				D00000052FEF2E2F001907B5 /* planos.json */,
+				D00000062FEF2E2F001907B5 /* BibleAudioPlayer.swift */,
+				D00000072FEF2E2F001907B5 /* Info.plist */,
 				D00000012FEF2E2F001907B5 /* DevotionalModels.swift */,
 				2F9E4D2C2FEF2E2F001907B5 /* QuizMenuView.swift */,
 				2F9E4D2E2FEF2E2F001907B5 /* QuizSessionView.swift */,
@@ -406,6 +411,7 @@
 				2F9E4D2B2FEF2E2F001907B5 /* HomeView.swift in Sources */,
 				D00100022FEF2E2F001907B5 /* DevotionalViews.swift in Sources */,
 				D00100042FEF2E2F001907B5 /* PlansViews.swift in Sources */,
+				D00100062FEF2E2F001907B5 /* BibleAudioPlayer.swift in Sources */,
 				D00100012FEF2E2F001907B5 /* DevotionalModels.swift in Sources */,
 				2F9E4D2D2FEF2E2F001907B5 /* QuizMenuView.swift in Sources */,
 				2F9E4D2F2FEF2E2F001907B5 /* QuizSessionView.swift in Sources */,
@@ -601,6 +607,7 @@
 				DEVELOPMENT_TEAM = 2JFJYD6Z9L;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = QuizBiblico/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Bíblia";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -611,7 +618,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.matheusresende.quizbiblico;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -631,6 +638,7 @@
 				DEVELOPMENT_TEAM = 2JFJYD6Z9L;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = QuizBiblico/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Bíblia";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -641,7 +649,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.matheusresende.quizbiblico;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -660,7 +668,7 @@
 				DEVELOPMENT_TEAM = 2JFJYD6Z9L;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.1;
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.matheusresende.quizbiblicotests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
@@ -680,7 +688,7 @@
 				DEVELOPMENT_TEAM = 2JFJYD6Z9L;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.1;
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.matheusresende.quizbiblicotests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
@@ -698,7 +706,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 2JFJYD6Z9L;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.matheusresende.quizbiblicotests.ui;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
@@ -716,7 +724,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 2JFJYD6Z9L;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.matheusresende.quizbiblicotests.ui;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
