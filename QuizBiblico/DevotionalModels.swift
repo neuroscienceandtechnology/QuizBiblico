@@ -8,6 +8,7 @@ import UIKit
 struct DevotionalInfo: Identifiable, Hashable {
     let id: String
     let title: String
+    let tagline: String
     let author: String
     let coverAsset: String
     let resource: String
@@ -16,10 +17,11 @@ struct DevotionalInfo: Identifiable, Hashable {
 
 let allDevotionals: [DevotionalInfo] = [
     DevotionalInfo(
-        id: "devocional2027",
-        title: "Devocional 2027",
-        author: "Fellowship Jesus in Us",
-        coverAsset: "Devocional2027Capa",
+        id: "devocional2027",          // não mudar: os dias marcados ficam guardados com este id + data
+        title: "Devocional 2027/2028",
+        tagline: "Leia a Bíblia inteira enquanto lê a Torah",
+        author: "Fellowship · Jesus in us",
+        coverAsset: "FellowshipLogoBranco",
         resource: "devocional2027",
         siteURL: URL(string: "https://devocional2027-fellowship-jesusinus.netlify.app")!
     )
@@ -33,6 +35,7 @@ enum DevotionalTheme {
             ? UIColor(red: 0xb9 / 255, green: 0xc5 / 255, blue: 0xe2 / 255, alpha: 1)
             : UIColor(red: 0x1b / 255, green: 0x2d / 255, blue: 0x73 / 255, alpha: 1)
     })
+    static let goldLight = Color(red: 0xff / 255, green: 0xd8 / 255, blue: 0x73 / 255)
     static let gold = Color(red: 0xe0 / 255, green: 0xb6 / 255, blue: 0x4f / 255)
 }
 
@@ -60,9 +63,10 @@ struct DevotionalDay: Decodable, Identifiable {
 
 struct DevotionalWeek: Decodable {
     let n: String            // nome
-    let t: [String]          // parashá completa: [hebraica, Almeida?]
+    let t: [String]          // trecho completo da Parashá: [hebraica, Almeida?]
     let bc: String           // leitura ligada à reflexão
     let x: String            // reflexão
+    let th: String?          // título da reflexão
     let s: Int?
     let m: String?           // significado do nome
     let B: String?           // Brit Chadashá da semana
@@ -175,7 +179,7 @@ struct DaySlot: Identifiable {
     let id: String
     let label: String
     let reference: String
-    let openWith: String
+    let openWith: String?    // nil = só texto (numeração hebraica, sem abrir capítulo)
     let note: String?
 }
 
@@ -194,10 +198,10 @@ func daySlots(day: DevotionalDay, week: DevotionalWeek?) -> [DaySlot] {
     if let h = day.h { numbered("h", "Haftará", h) }
     for (i, rito) in (day.ho ?? []).enumerated() where rito.count >= 2 {
         let label = rito[0].localizedCaseInsensitiveContains("Haftará") ? rito[0] : "Haftará · \(rito[0])"
-        out.append(DaySlot(id: "ho\(i)", label: label, reference: rito[1], openWith: rito[1], note: nil))
+        out.append(DaySlot(id: "ho\(i)", label: label, reference: rito[1], openWith: nil, note: nil))
     }
     for (i, m) in (day.m ?? []).enumerated() {
-        out.append(DaySlot(id: "m\(i)", label: "Maftir", reference: m, openWith: m, note: nil))
+        out.append(DaySlot(id: "m\(i)", label: "Maftir", reference: m, openWith: nil, note: nil))
     }
     return out
 }

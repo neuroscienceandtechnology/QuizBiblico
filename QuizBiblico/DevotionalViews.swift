@@ -45,6 +45,36 @@ enum DevotionalRoute: Hashable {
     case chapter(ChapterTarget, ReadingContext?)
 }
 
+/// Capa desenhada no app (sem data): fundo azul, logo branco, título e frase.
+struct DevotionalCover: View {
+    let info: DevotionalInfo
+
+    var body: some View {
+        HStack(spacing: 18) {
+            Image(info.coverAsset)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 104, height: 104)
+            VStack(alignment: .leading, spacing: 8) {
+                Text(info.title.replacingOccurrences(of: " ", with: "\n"))
+                    .font(.system(size: 26, weight: .semibold, design: .serif))
+                    .foregroundStyle(.white)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
+                Rectangle().fill(DevotionalTheme.gold).frame(width: 60, height: 2)
+                Text(info.tagline)
+                    .font(.footnote)
+                    .foregroundStyle(DevotionalTheme.goldLight)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity)
+        .background(DevotionalTheme.navyFixed)
+    }
+}
+
 struct DevotionalCard: View {
     let info: DevotionalInfo
     let readCount: Int
@@ -52,11 +82,10 @@ struct DevotionalCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Image(info.coverAsset)
-                .resizable()
-                .aspectRatio(1200.0 / 630.0, contentMode: .fit)
+            DevotionalCover(info: info)
             VStack(alignment: .leading, spacing: 4) {
                 Text(info.title).font(.title3.bold())
+                Text(info.tagline).font(.subheadline)
                 Text("Por \(info.author)").font(.subheadline).foregroundStyle(.secondary)
                 if total > 0 {
                     ProgressView(value: Double(readCount), total: Double(total))
@@ -191,7 +220,7 @@ struct DevotionalReaderView: View {
         let required = slots.filter { !$0.id.hasPrefix("ho") }.map(\.id)
         return card(title: "Leituras do dia") {
             ForEach(slots) { slot in
-                let targets = BibleReferenceParser.chapters(in: slot.openWith)
+                let targets = slot.openWith.map { BibleReferenceParser.chapters(in: $0) } ?? []
                 let context = ReadingContext(devotional: info.id, day: day.d, slot: slot.id,
                                              targets: targets, allSlots: required)
                 HStack(alignment: .center, spacing: 12) {
@@ -205,7 +234,8 @@ struct DevotionalReaderView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(done ? "Lido: \(slot.reference)" : "Marcar \(slot.reference) como lido")
-                    referenceRow(slot.label, slot.reference, openWith: slot.openWith, note: slot.note, context: context)
+                    referenceRow(slot.label, slot.reference, openWith: slot.openWith, note: slot.note, context: context,
+                                 linkable: slot.openWith != nil)
                 }
             }
             let done = readStore.doneCount(info.id, day.d, slots: required)
@@ -234,7 +264,7 @@ struct DevotionalReaderView: View {
             if let h = week.h { referenceRow("Haftará do Shabat", numbered: h) }
             if let bigB = week.B { referenceRow("Brit Chadashá da semana", bigB) }
             Divider()
-            Text("Reflexão").font(.subheadline.bold())
+            Text(week.th ?? "Reflexão").font(.headline)
             Text(week.x).font(.body).fixedSize(horizontal: false, vertical: true)
             referenceRow("Leitura ligada à reflexão", week.bc)
         }
@@ -268,8 +298,8 @@ struct DevotionalReaderView: View {
 
     @ViewBuilder
     private func referenceRow(_ label: String, _ reference: String, openWith: String? = nil, note: String? = nil,
-                              context: ReadingContext? = nil) -> some View {
-        let targets = BibleReferenceParser.chapters(in: openWith ?? reference)
+                              context: ReadingContext? = nil, linkable: Bool = true) -> some View {
+        let targets = linkable ? BibleReferenceParser.chapters(in: openWith ?? reference) : []
         let content = HStack(alignment: .center) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(label).font(.caption).foregroundStyle(.secondary)
