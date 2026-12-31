@@ -21,6 +21,15 @@ struct DevotionalsView: View {
                 .padding()
             }
             .navigationTitle("Devocionais")
+            .onAppear {
+                if UserDefaults.standard.bool(forKey: "devoOpen"), path.isEmpty {
+                    path = [.devotional(allDevotionals[0])]
+                    if let ref = UserDefaults.standard.string(forKey: "devoChapter") {
+                        let t = BibleReferenceParser.chapters(in: ref)
+                        if let first = t.first { path.append(.chapter(first)) }
+                    }
+                }
+            }
             .navigationDestination(for: DevotionalRoute.self) { route in
                 switch route {
                 case .devotional(let info):
@@ -109,6 +118,7 @@ struct DevotionalReaderView: View {
                     .padding()
                 }
                 .background(Color(.systemGroupedBackground))
+                .scrollPositionCompat(UserDefaults.standard.bool(forKey: "devoBottom"))
             } else {
                 Text("Não foi possível abrir o devocional.")
                     .foregroundStyle(.secondary)
@@ -345,12 +355,22 @@ struct DevotionalReaderView: View {
     private func setInitialDay() {
         guard !didSetInitial, let data, !data.D.isEmpty else { return }
         didSetInitial = true
-        if let i = todayIndex(data) {
+        if let d = UserDefaults.standard.string(forKey: "devoDay"), let i = data.D.firstIndex(where: { $0.d == d }) {
+            index = i
+            if UserDefaults.standard.bool(forKey: "devoPicker") { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { openPicker() } }
+            if UserDefaults.standard.bool(forKey: "devoRead") && !readStore.isRead(info.id, data.D[i].d) { readStore.toggle(info.id, data.D[i].d) }
+        } else if let i = todayIndex(data) {
             index = i
         } else if DevotionalDates.iso(Date()) > data.D.last!.d {
             index = data.D.count - 1
         } else {
             index = 0   // antes do início: abre no primeiro dia
         }
+    }
+}
+
+extension View {
+    @ViewBuilder func scrollPositionCompat(_ bottom: Bool) -> some View {
+        if #available(iOS 17.0, *), bottom { self.defaultScrollAnchor(.bottom) } else { self }
     }
 }
