@@ -30,6 +30,17 @@ enum BibleAudio {
     }
 }
 
+/// Capítulo que terminou e o capítulo seguinte, que o player começou a tocar sozinho.
+struct AudioAdvance: Equatable {
+    let fromBook: Int
+    let fromChapter: Int
+    let to: BibleBook
+    let toChapter: Int
+    static func == (a: AudioAdvance, b: AudioAdvance) -> Bool {
+        a.fromBook == b.fromBook && a.fromChapter == b.fromChapter && a.to.id == b.to.id && a.toChapter == b.toChapter
+    }
+}
+
 @MainActor
 final class BibleAudioPlayer: ObservableObject {
     static let shared = BibleAudioPlayer()
@@ -44,6 +55,8 @@ final class BibleAudioPlayer: ObservableObject {
     @Published private(set) var time: Double = 0
     @Published private(set) var duration: Double = 0
     @Published private(set) var rate: Float = UserDefaults.standard.object(forKey: "audioRate") as? Float ?? 1.0
+    /// Avisa a tela do capítulo para acompanhar quando o áudio passa sozinho para o capítulo seguinte.
+    @Published private(set) var advance: AudioAdvance?
 
     private var player: AVPlayer?
     private var timeObserver: Any?
@@ -54,6 +67,25 @@ final class BibleAudioPlayer: ObservableObject {
     static let rates: [Float] = [0.75, 1.0, 1.25, 1.5, 2.0]
 
     func isCurrent(_ book: Int, _ chapter: Int) -> Bool { bookID == book && self.chapter == chapter }
+
+    /// Capítulo seguinte na ordem da Bíblia (passa para o próximo livro no último capítulo; nil depois de Apocalipse 22).
+    static func next(after book: Int, _ chapter: Int) -> (BibleBook, Int)? {
+        guard let i = allBibleBooks.firstIndex(where: { $0.id == book }) else { return nil }
+        if chapter < allBibleBooks[i].chapters { return (allBibleBooks[i], chapter + 1) }
+        return i + 1 < allBibleBooks.count ? (allBibleBooks[i + 1], 1) : nil
+    }
+
+    /// Fim do capítulo: começa o próximo sozinho, como nos apps de Bíblia em áudio.
+    private func playNext() {
+        guard let b = bookID, let c = chapter, let n = Self.next(after: b, c) else {
+            isPlaying = false
+            finished = true
+            updateNowPlaying()
+            return
+        }
+        play(book: n.0, chapter: n.1)
+        advance = AudioAdvance(fromBook: b, fromChapter: c, to: n.0, toChapter: n.1)
+    }
 
     func play(book: BibleBook, chapter: Int) {
         if isCurrent(book.id, chapter), player != nil, !failed {
@@ -126,11 +158,7 @@ final class BibleAudioPlayer: ObservableObject {
         }
         endObserver = NotificationCenter.default.addObserver(forName: .AVPlayerItemDidPlayToEndTime,
                                                              object: item, queue: .main) { [weak self] _ in
-            Task { @MainActor in
-                self?.isPlaying = false
-                self?.finished = true
-                self?.updateNowPlaying()
-            }
+            Task { @MainActor in self?.playNext() }
         }
         resume()
     }
@@ -180,6 +208,7 @@ final class BibleAudioPlayer: ObservableObject {
         isLoading = false
         bookID = nil
         chapter = nil
+        advance = nil
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
     }
 

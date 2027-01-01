@@ -1,8 +1,9 @@
 import SwiftUI
 
 struct BibleChapterView: View {
-    let book: BibleBook
-    let chapter: Int
+    /// Capítulo mostrado. Começa no capítulo aberto e acompanha o áudio quando ele passa sozinho para o próximo.
+    @State private var book: BibleBook
+    @State private var chapter: Int
     /// Chamado quando a pessoa rola até o fim do capítulo (usado pelo devocional).
     var onReachEnd: ((Int, Int) -> Void)? = nil
     @State private var reachedEnd = false
@@ -11,6 +12,12 @@ struct BibleChapterView: View {
     @State private var fontSize: CGFloat = 17
     @AppStorage("bibleFontSize") private var savedFontSize: Double = 17
     @State private var showingAudio = false
+
+    init(book: BibleBook, chapter: Int, onReachEnd: ((Int, Int) -> Void)? = nil) {
+        _book = State(initialValue: book)
+        _chapter = State(initialValue: chapter)
+        self.onReachEnd = onReachEnd
+    }
 
     var body: some View {
         Group {
@@ -88,6 +95,7 @@ struct BibleChapterView: View {
                     }
                     .padding()
                 }
+                .id("\(book.id)-\(chapter)")
             }
         }
         .navigationTitle("\(book.name) \(chapter)")
@@ -102,6 +110,16 @@ struct BibleChapterView: View {
         }
         .onAppear {
             if BibleAudioPlayer.shared.isCurrent(book.id, chapter) { showingAudio = true }
+        }
+        .onReceive(BibleAudioPlayer.shared.$advance) { adv in
+            // O áudio terminou este capítulo e começou o seguinte: a tela vai junto.
+            guard let adv, adv.fromBook == book.id, adv.fromChapter == chapter,
+                  BibleAudioPlayer.shared.isCurrent(adv.to.id, adv.toChapter) else { return }
+            book = adv.to
+            chapter = adv.toChapter
+            reachedEnd = false
+            showingAudio = true
+            Task { await vm.loadChapter(book: adv.to, chapter: adv.toChapter) }
         }
         .onDisappear {
             if BibleAudioPlayer.shared.isCurrent(book.id, chapter) { BibleAudioPlayer.shared.stop() }
