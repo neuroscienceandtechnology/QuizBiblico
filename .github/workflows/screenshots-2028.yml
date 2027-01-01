@@ -40,7 +40,7 @@ jobs:
           sleep 10
           xcrun simctl io "$DEV" screenshot shots/03-118-10s-depois.png
           shot 04-3joao -startTab 2 -devoPlan nt -planDay 1 -devoChapter "3 João 1" -audioAuto YES
-          sleep 75
+          sleep 105
           xcrun simctl io "$DEV" screenshot shots/05-passou-para-judas.png
       - uses: actions/upload-artifact@v4
         with:
